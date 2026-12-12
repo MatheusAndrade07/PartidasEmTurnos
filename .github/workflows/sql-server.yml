@@ -29,6 +29,7 @@ jobs:
           docker compose up -d --wait --wait-timeout 240
       - name: Criar uma sala pela API
         run: |
+          dotnet restore
           dotnet tool restore
           dotnet ef database update --project src/Partidas.Api --configuration Release
           dotnet run --project src/Partidas.Api -c Release --no-build --no-launch-profile --urls http://127.0.0.1:5273 > "$RUNNER_TEMP/partidas.log" 2>&1 &
