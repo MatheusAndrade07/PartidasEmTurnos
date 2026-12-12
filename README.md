@@ -7,6 +7,7 @@ API de jogo da velha em desenvolvimento. Dois jogadores entram na sala e enviam 
 Com o SDK .NET 10, Node.js com npm e SQL Server Express LocalDB instalados, execute na raiz do repositório em PowerShell:
 
 ```powershell
+dotnet restore
 dotnet tool restore
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet ef database update --project src/Partidas.Api
@@ -32,6 +33,7 @@ $conexao = [System.Data.Common.DbConnectionStringBuilder]::new()
 $conexao.ConnectionString = "Server=127.0.0.1,14333;Database=PartidasEmTurnos;User ID=sa;Encrypt=True;TrustServerCertificate=True"
 $conexao["Password"] = $env:MSSQL_SA_PASSWORD
 $env:ConnectionStrings__Partidas = $conexao.ConnectionString
+dotnet restore
 dotnet tool restore
 dotnet ef database update --project src/Partidas.Api
 dotnet run --project src/Partidas.Api
