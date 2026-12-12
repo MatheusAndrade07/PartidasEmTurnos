@@ -13,6 +13,38 @@ dotnet ef database update --project src/Partidas.Api
 dotnet run --project src/Partidas.Api
 ```
 
+## Executar com SQL Server em Docker
+
+A API roda no Windows e o Docker Compose inicia o SQL Server 2022 Developer em um contêiner Linux. São necessários o SDK .NET 10, Node.js com npm, PowerShell 7 e Docker Desktop iniciado com suporte a contêineres Linux.
+
+Na raiz do repositório, escolha uma senha de desenvolvimento com pelo menos 12 caracteres, incluindo maiúsculas, minúsculas, números e símbolos. Guarde-a para as próximas execuções com o mesmo volume.
+
+```powershell
+$env:MSSQL_SA_PASSWORD = Read-Host "Senha local do SQL Server" -MaskInput
+docker compose up -d --wait
+docker compose ps
+```
+
+Na mesma janela, configure a conexão e aplique as migrações. A porta 14333 aceita conexões apenas do próprio computador.
+
+```powershell
+$conexao = [System.Data.Common.DbConnectionStringBuilder]::new()
+$conexao.ConnectionString = "Server=127.0.0.1,14333;Database=PartidasEmTurnos;User ID=sa;Encrypt=True;TrustServerCertificate=True"
+$conexao["Password"] = $env:MSSQL_SA_PASSWORD
+$env:ConnectionStrings__Partidas = $conexao.ConnectionString
+dotnet tool restore
+dotnet ef database update --project src/Partidas.Api
+dotnet run --project src/Partidas.Api
+```
+
+Para conferir a persistência, crie uma sala e guarde o link. Pare a API com Ctrl+C. Execute os comandos abaixo na mesma janela e abra o link na aba original. O Compose recria o contêiner e reutiliza o volume `dados-sql` com o tabuleiro salvo.
+
+```powershell
+docker compose down
+docker compose up -d --wait
+dotnet run --project src/Partidas.Api
+```
+
 ## Jogar em duas janelas
 
 1. Acesse [a tela do jogo](http://localhost:5273), informe um apelido e crie a sala.
