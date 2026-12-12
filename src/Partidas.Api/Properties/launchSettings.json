@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Partidas.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5273",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

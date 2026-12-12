@@ -1,0 +1,7 @@
+{
+  "name": "partidas-em-turnos",
+  "private": true,
+  "dependencies": {
+    "@microsoft/signalr": "10.0.11"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partidas em Turnos · Jogo da velha</title>
+  <link rel="stylesheet" href="/partida.css">
+  <script defer src="/lib/signalr.min.js"></script>
+  <script defer src="/partida.js"></script>
+</head>
+<body>
+  <header><span aria-hidden="true" class="marca">×○</span> Partidas em Turnos</header>
+  <main>
+    <section class="painel">
+      <h1>Jogo da velha<span>.</span></h1>
+      <form id="entrada">
+        <p id="instrucao">Crie uma sala para jogar com outra pessoa.</p>
+        <label for="apelido">Seu apelido</label>
+        <input id="apelido" required maxlength="30" autocomplete="nickname">
+        <button class="acao" id="entrar">Criar sala</button>
+      </form>
+      <div id="partida" hidden>
+        <h2 id="turno" aria-live="polite">Carregando partida…</h2>
+        <ul><li><b class="x">X</b><span id="anfitriao"></span></li><li><b class="o">O</b><span id="convidado"></span></li></ul>
+        <label for="convite">Link para convidar</label>
+        <div class="convite"><input id="convite" readonly><button id="copiar">Copiar</button></div>
+        <a href="/">Criar outra sala</a>
+      </div>
+      <p id="aviso" role="status"></p>
+    </section>
+    <section aria-label="Tabuleiro de jogo da velha" class="mesa"><div id="tabuleiro"></div></section>
+  </main>
+</body>
+</html>
