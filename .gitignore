@@ -1,0 +1,8 @@
+.vs/
+bin/
+obj/
+TestResults/
+*.user
+.env
+node_modules/
+/src/Partidas.Api/wwwroot/lib/

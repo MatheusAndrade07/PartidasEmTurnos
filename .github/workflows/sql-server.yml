@@ -1,0 +1,44 @@
+name: SQL Server com Docker
+
+on:
+  push:
+    paths:
+      - compose.yaml
+      - .github/workflows/sql-server.yml
+      - src/Partidas.Api/Persistencia/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  persistencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Iniciar SQL Server
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          echo "MSSQL_SA_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
+          echo "ConnectionStrings__Partidas=Server=127.0.0.1,14333;Database=PartidasEmTurnos;User ID=sa;Password=$MSSQL_SA_PASSWORD;Encrypt=True;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          docker compose up -d --wait --wait-timeout 240
+      - name: Criar uma sala pela API
+        run: |
+          dotnet restore
+          dotnet tool restore
+          dotnet ef database update --project src/Partidas.Api --configuration Release
+          dotnet run --project src/Partidas.Api -c Release --no-build --no-launch-profile --urls http://127.0.0.1:5273 > "$RUNNER_TEMP/partidas.log" 2>&1 &
+          curl --silent --show-error --fail --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:5273/ -o /dev/null
+          sala=$(curl --fail --silent --show-error --json '{"apelido":"Torre"}' http://127.0.0.1:5273/salas)
+          echo "SALA_ID=$(jq -er .id <<< "$sala")" >> "$GITHUB_ENV"
+      - name: Recriar o contêiner e consultar a mesma sala
+        run: |
+          docker compose down
+          docker compose up -d --wait --wait-timeout 240
+          curl --silent --show-error --fail --retry 5 http://127.0.0.1:5273/salas/"$SALA_ID" |
+            jq -e --arg id "$SALA_ID" '.id == $id and .anfitriao == "Torre"'
